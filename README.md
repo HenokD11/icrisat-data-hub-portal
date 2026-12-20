@@ -1,9 +1,11 @@
-# ICRISAT Data Hub
+<p align="left"><img src="docs/assets/icrisat-logo.png" alt="ICRISAT" height="64" /></p>
 
-**A centralized, FAIR-compliant research data repository and AI-ready API for soil, climate,
-cropping system, and agronomic data.**
+# ICRISAT-ET AgroData Hub
 
-The ICRISAT Data Hub lets research teams share datasets, lets curators review them before
+**ICRISAT Ethiopia's centralized, FAIR-compliant research data repository and AI-ready API for soil, climate,
+cropping system, and agronomic data, hosted at <https://dst.icrisat.org/>.**
+
+The ICRISAT-ET AgroData Hub lets research teams share datasets, lets curators review them before
 release, and lets people and AI tools discover, preview, query and download them — each dataset
 under its own access level. It is built and maintained by the International Crops Research
 Institute for the Semi-Arid Tropics (ICRISAT).
@@ -103,4 +105,4 @@ Setup, configuration, tests, deployment and the API contract are described in
 
 ## About this repository
 
-This is a public snapshot of the ICRISAT Data Hub source code, published as a single commit.
+This is a public snapshot of the ICRISAT-ET AgroData Hub source code, published as a single commit.
