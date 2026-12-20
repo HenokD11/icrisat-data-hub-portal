@@ -1,0 +1,65 @@
+name: Backend CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: hub  # CI-only credentials for a disposable container
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: hub_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U hub" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://hub:ci-only@127.0.0.1:5432/hub_test
+      HUB_AUTH_SECRET: ci-only-secret-that-is-at-least-32-characters
+      CLAMD_ADDRESS: "off"  # no clamd in CI; test_scan runs its own
+      PUBLIC_URL: http://localhost:8000
+      ADMIN_EMAIL: admin@localhost.test
+      FILES_DIR: /tmp/hub-files
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - name: Audit dependencies
+        run: |
+          uv export --quiet --locked --all-groups --no-emit-project --output-file "$RUNNER_TEMP/req.txt"
+          uvx --python 3.12 pip-audit==2.10.1 --strict --require-hashes --disable-pip -r "$RUNNER_TEMP/req.txt"
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run pyright
+      - name: Cognitive complexity (max 8 per function)
+        run: uv run complexipy src --max-complexity-allowed 8
+      - name: Dead code
+        run: uv run vulture src tests --min-confidence 80
+      - name: No file over 250 lines
+        run: find src tests migrations -name '*.py' -exec wc -l {} + | awk '$2 != "total" && $1 > 250 {print; bad=1} END {exit bad}'
+      - run: uv run alembic upgrade head
+      - name: Models and migrations agree
+        run: uv run alembic check
+      - run: uv run pytest -q
+      - name: Validate the Croissant file the export journey wrote
+        run: uvx --python 3.12 --from mlcroissant==1.1.1 mlcroissant validate --jsonld tests/artifacts/croissant.json
+      - name: Check the DCAT catalogue the journey wrote against the DCAT-AP 3.0.1 shapes
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/dcat-ap.ttl" https://raw.githubusercontent.com/SEMICeu/DCAT-AP/729eddfc176d0afee5850ade6528f96f72579412/releases/3.0.1/shacl/dcat-ap-SHACL.ttl
+          echo "990d3e42721de6a4be8cc338a7171559f195e62dea89c0b56531356b78cc026f  $RUNNER_TEMP/dcat-ap.ttl" | sha256sum -c -
+          uvx --python 3.12 --from pyshacl==0.30.1 pyshacl -s "$RUNNER_TEMP/dcat-ap.ttl" -sf turtle -df json-ld tests/artifacts/dcat.jsonld

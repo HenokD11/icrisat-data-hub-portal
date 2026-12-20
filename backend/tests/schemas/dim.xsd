@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DSpace's dim format, as CGSpace serves it (http://www.dspace.org/schema/dim.xsd returns 403). -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://www.dspace.org/xmlns/dspace/dim" elementFormDefault="qualified">
+  <xs:element name="dim">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="field" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:string">
+                <xs:attribute name="mdschema" type="xs:string" use="required"/>
+                <xs:attribute name="element" type="xs:string" use="required"/>
+                <xs:attribute name="qualifier" type="xs:string"/>
+                <xs:attribute name="lang" type="xs:string"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

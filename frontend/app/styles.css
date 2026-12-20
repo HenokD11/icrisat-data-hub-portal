@@ -1,0 +1,4833 @@
+/* Tokens. ICRISAT green, orange and type sizes as used on icrisat.org (read 2026-12-18);
+   to confirm with ICRISAT communications. Changing the brand is still a token change. */
+:root {
+  color-scheme: light;
+  --ground: #fbfbf9;
+  --surface: #ffffff;
+  --ink: #1b1f24;
+  --ink-muted: #4a5560; /* 7.3:1 on --ground */
+  --rule: #d9ddd8;
+  --accent: #0f7f45; /* ICRISAT green: 5.07:1 on white, 4.89:1 on --ground; white text on it 5.07:1 */
+  --accent-dark: #0a7b39; /* 5.38:1 with white: footer, hover */
+  /* ICRISAT orange is 2.43:1 on white: never text on white or behind white text, only lines and decoration. */
+  --accent-warm: #f78a2f;
+  --focus: #0f7f45;
+  --radius: 3px;
+  /* One face: Public Sans (self-hosted), narrow and calm for long lists. Ethiopic and other scripts fall back to Noto. */
+  --font:
+    "Public Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Noto Sans", "Noto Sans Ethiopic", sans-serif;
+  /* Code and identifiers: JetBrains Mono (self-hosted), with the system's monospace behind it. */
+  --mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* icrisat.org: body 16px / 24px, nav 16px, .heading 30px, h1 40px / 600. */
+  --step--1: 0.875rem; /* 14px: the smallest text; 12px is too small to read facts and counts */
+  --step-0: 1rem;
+  --step-1: 1.25rem; /* 20px: panel, group and form-section headings */
+  --step-2: 1.875rem; /* 30px: a page's section titles, as on icrisat.org */
+  --step-3: 2.5rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --measure: 70ch;
+  --rule-strong: #7d868e; /* 3.6:1 on --surface: input borders (WCAG 1.4.11) */
+  --error: #b3261e; /* 6.3:1 on --ground; never a stamp tone */
+  --page: 72rem;
+  /* Stamp tones, one per word; each at least 7.3:1 on --ground and --surface. */
+  --badge-draft: #4a5560;
+  --badge-in-review: #6b4a00;
+  --badge-changes-requested: #8a3b00;
+  --badge-published: #1d5c2e;
+  --badge-withdrawn: #6e2532;
+  --badge-open: #075560;
+  --badge-cgiar: #1f4e79;
+  --badge-organisation: #4b3a78;
+  --badge-restricted: #8a1c1c;
+  --badge-embargoed: #5a4f00;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The footer stays at the bottom of the window on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: var(--step-0) / 1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root {
+  accent-color: var(--accent); /* radios, checkboxes and progress bars in ICRISAT green */
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
+
+h1 {
+  font-size: var(--step-3);
+  line-height: 1.2;
+  margin: var(--space-5) 0 var(--space-3);
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--step-2);
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: var(--step-0);
+}
+
+.lead {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--step-1);
+  text-wrap: pretty;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -5rem; /* far enough up that its shadow stays off-screen too */
+  padding: var(--space-2) var(--space-3);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 650;
+  box-shadow: 0 4px 14px -4px rgb(16 42 28 / 0.35);
+}
+
+.skip-link:focus {
+  top: 5.5rem; /* below the header, so the focused link does not cover the ICRISAT logo */
+  z-index: 20; /* above the home band, which otherwise paints over it */
+}
+
+/* Loading: a green run sweeps along the header's orange line. Sits over the line, takes no room. */
+.nav-progress {
+  position: relative;
+  z-index: 15;
+  height: 0;
+  pointer-events: none;
+}
+
+.nav-progress::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent) 30%, #8fd3a6 50%, var(--accent) 70%, transparent) no-repeat;
+  background-size: 35% 100%;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.nav-progress.is-on::after {
+  opacity: 1;
+  transition-delay: 0.15s;
+  animation: nav-run 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes nav-run {
+  from { background-position: -60% 0; }
+  to { background-position: 160% 0; }
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  min-height: 4.5rem;
+  /* Spans the window; its contents line up with the centred page column, like the footer. */
+  padding: var(--space-2) max(var(--space-4), calc((100% - var(--page)) / 2 + var(--space-4)));
+  border-bottom: 3px solid var(--accent-warm); /* the orange of the logo's swoosh, as a line only (never text) */
+  background: var(--surface);
+}
+
+/* The ICRISAT logo, then the hub's name after a thin rule. */
+.site-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: var(--step-1);
+  text-decoration: none;
+}
+
+.site-name img {
+  display: block;
+  width: auto;
+  height: 2.75rem; /* 44px: the mark stays clear without crowding the bar */
+}
+
+/* On a phone a smaller mark, name and button keep Sign in on the same row. */
+@media (max-width: 30rem) {
+  .site-header {
+    column-gap: var(--space-2);
+  }
+
+  .site-name {
+    gap: var(--space-2);
+  }
+
+  .site-name img {
+    height: 2.5rem;
+  }
+
+  .site-name > span {
+    padding-left: var(--space-2);
+    font-size: var(--step-0);
+  }
+}
+
+/* The product's name: "Data" in ink, "Hub" in ICRISAT green, so it reads as a name of its own beside the logo. */
+.site-name > span {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.site-name-hub {
+  color: var(--accent);
+  font-weight: 750;
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap; /* at 360 px the links wrap; nothing hides behind a menu button */
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+  font-size: var(--step-0);
+}
+
+/* The footer spans the window as a pale green band (brand without weight); its contents line up with the
+ * centred page, like the header. Contrast on the band: --ink-muted 6.9:1, --accent-dark 4.87:1, --accent 4.59:1. */
+.site-footer {
+  --band: #eef5f0;
+
+  margin-top: var(--space-5);
+  padding: var(--space-4) max(var(--space-4), calc((100% - var(--page)) / 2 + var(--space-4))) var(--space-3);
+  border-top: 1px solid var(--rule);
+  background: var(--band);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.site-footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+
+.site-footer-name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.site-footer .site-footer-brand {
+  gap: var(--space-2);
+  padding: 0;
+  color: var(--accent-dark);
+  font-size: var(--step-0);
+  text-decoration: none;
+}
+
+.site-footer-brand img {
+  height: 2.5rem; /* smaller than the header's, in proportion */
+  width: auto;
+}
+
+.site-footer-brand strong {
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--rule-strong);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.site-footer-brand .site-name-hub {
+  color: var(--accent-dark); /* 4.87:1 on the pale band */
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding-block: var(--space-1); /* keeps each target above 24 px */
+  color: var(--ink);
+  text-decoration-color: var(--rule-strong); /* present but faint: eight full underlines read as stripes */
+  text-underline-offset: 0.25em;
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+  text-decoration-color: currentcolor;
+}
+
+.site-footer a[aria-current="page"] {
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.external-icon {
+  flex: none;
+}
+
+.site-footer-legal {
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--rule);
+}
+
+.site-footer-legal a {
+  color: var(--ink-muted);
+}
+
+/* Phones: one group per block, roomier targets, no side rule. */
+@media (max-width: 40rem) {
+  .site-footer nav {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .site-footer ul {
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .site-footer a {
+    padding-block: var(--space-2);
+  }
+}
+
+/* The fixed upload bar would cover the footer; leave room for it, as main does. */
+html:has(.action-bar) .site-footer {
+  padding-bottom: 6rem;
+}
+
+@media (max-width: 39.99rem) {
+  html:has(.action-bar) .site-footer {
+    padding-bottom: 11rem; /* the bar wraps to two rows on phones */
+  }
+}
+
+/* Header links: quiet ink words, no underline; hover lays a pale green wash behind them, the page you are on
+ * keeps its green bar. Words in a navigation bar read as links by place, as on icrisat.org. */
+.account a,
+.account .link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border-radius: 6px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* The one action in the header: Start a dataset, a small green button with a plus. */
+.account .nav-cta {
+  gap: var(--space-2);
+  margin-left: var(--space-2);
+  padding: 0 var(--space-3) 0 0.75rem;
+  border-radius: 999px; /* a pill, like the page links beside it */
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.account .nav-cta::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.account .nav-cta:hover {
+  background: var(--accent-dark);
+  color: var(--surface);
+}
+
+.account .nav-cta[aria-current="page"] {
+  background: var(--accent-dark);
+  color: var(--surface);
+  box-shadow: none;
+}
+
+/* Hover adds an orange line under the underline's place: a shape change, not colour alone. */
+/* The account menu: the circle is the toggle; the panel drops below it, right-aligned. */
+.account-menu {
+  position: relative;
+}
+
+.account-menu summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.account-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-menu-panel {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  width: max-content;
+  min-width: 16rem;
+  max-width: min(20rem, calc(100vw - 2 * var(--space-4)));
+  margin-top: var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+}
+
+/* Who is signed in, their role, then Sign out: three bands split by hairlines. */
+.account-menu-panel > * + * {
+  border-top: 1px solid var(--rule);
+}
+
+.account-who {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+}
+
+.account-who p {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.account-who strong {
+  font-weight: 650;
+}
+
+.account-who span {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.avatar.quiet {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent-dark);
+}
+
+.account-menu-panel .account-role {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+/* Red: it ends the session. Full width, so the whole row is the target. */
+.account-menu-panel .sign-out {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0 0 calc(var(--radius) * 2) calc(var(--radius) * 2);
+  background: none;
+  color: var(--error);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.account-menu-panel .sign-out:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 6%, var(--surface));
+}
+
+.account-menu-panel .field-error {
+  display: block;
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+/* The menu's copy of the links: phones only. */
+.account-menu-links {
+  display: none;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+}
+
+
+/* Phones: one row, logo left and circle right; the links move into the circle's menu, which hangs from the header's edge. */
+@media (max-width: 39.99rem) {
+  .site-header {
+    position: relative;
+    flex-wrap: nowrap;
+  }
+
+  .account > li:not(:last-child) {
+    display: none;
+  }
+
+  .account-menu-links {
+    display: block;
+  }
+
+  .account-menu {
+    position: static;
+  }
+
+  .account-menu-panel {
+    top: calc(100% - var(--space-2));
+    right: var(--space-4);
+  }
+}
+
+.account-menu-panel p {
+  overflow-wrap: anywhere;
+}
+
+/* The signed-in person's initial in an ICRISAT-green circle (white on green 5.07:1). */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 700;
+  font-size: var(--step-0);
+}
+
+.account a:not(.nav-cta, .sign-in, .nav-link):hover,
+.account .link-button:hover {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--accent-dark);
+}
+
+/* The page you are on: ink, a green bar below, the same mark as the dataset tabs. */
+.account a[aria-current="page"]:not(.nav-link, .nav-cta) {
+  border-radius: 0;
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+/* In the account menu the header's link look gives way to the menu item's. */
+.account-menu .menu-item {
+  display: flex;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.account-menu .menu-item[aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  box-shadow: none;
+  color: var(--accent-dark);
+  font-weight: 650;
+}
+
+.account-menu .menu-item[aria-current="page"]::before {
+  background: var(--accent);
+}
+
+/* Signed out: a person icon and "Sign in" in an outlined button; a pale green wash on hover. */
+.account .sign-in {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-3) 0 0.75rem;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--surface));
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.account .sign-in svg {
+  color: var(--accent);
+}
+
+.account .sign-in:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent-dark);
+}
+
+@media (max-width: 30rem) {
+  .account .sign-in {
+    padding-inline: var(--space-2);
+  }
+}
+
+main:focus {
+  outline: none; /* focused only as the skip link's target */
+}
+
+main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding: 0 var(--space-4) var(--space-5);
+}
+
+/* A page that is mostly text keeps a readable line length. */
+.reading {
+  max-width: var(--measure);
+}
+
+/* Code as AI assistants show it: a dark panel, what it is at the top left, Copy at the top right.
+   Long lines wrap inside it rather than scroll: a scrolling box would need its own keyboard focus
+   (axe scrollable-region-focusable), and wrapping keeps everything readable at 360 px.
+   Contrast: code text 14.9:1, the label 8.6:1, on their panels. */
+.code-block {
+  max-width: 100%;
+  margin: var(--space-2) 0 var(--space-4);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #121a16;
+}
+
+.code-block figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.375rem 0.25rem var(--space-3);
+  background: #1d2923;
+  color: #b9c8bf;
+  font-size: var(--step--1);
+}
+
+.code-block button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #dbe6e0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.code-block button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 10%);
+  color: #ffffff;
+}
+
+.code-block button:focus-visible {
+  outline: 2px solid #8fd6a9;
+  outline-offset: 0;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  color: #e6edf3;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-variant-ligatures: none;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A prompt before a terminal command; not part of the text, so it is never copied or read out. */
+.code-block[data-lang="shell"] code::before {
+  content: "$ " / "";
+  color: #7e9188;
+  user-select: none;
+}
+
+/* Syntax colours, each at least 9:1 on the panel. Placeholders (YOUR_TOKEN, $HUB_TOKEN) are ICRISAT orange with a
+   dotted line: the parts to change. */
+.tok-command {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.tok-flag,
+.tok-keyword {
+  color: #9ecbff;
+}
+
+.tok-key {
+  color: #8fd6a9;
+}
+
+.tok-string {
+  color: #f0d58c;
+}
+
+.tok-number {
+  color: #c9b3ff;
+}
+
+.tok-punct {
+  color: #93a59b;
+}
+
+.tok-placeholder {
+  color: #ffa76b;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
+/* The tools table reads at body size; each tool name is a small green code chip that never breaks mid-word. */
+/* For AI tools: asks flow right through /mcp to the hub, answers flow back as little tables. */
+.mcp-flow {
+  display: block;
+  width: 100%;
+  max-width: 44rem;
+  height: auto;
+  margin: var(--space-4) 0 var(--space-3);
+  overflow: visible;
+  font-family: var(--font);
+}
+
+.mcp-wire {
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+  animation: mcp-flow 1.2s linear infinite;
+}
+
+.mcp-wire.ask {
+  stroke: color-mix(in srgb, var(--accent-warm) 70%, var(--surface));
+}
+
+.mcp-wire.answer {
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--surface));
+}
+
+@keyframes mcp-flow {
+  to { stroke-dashoffset: -10; }
+}
+
+.mcp-bubble {
+  fill: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.mcp-spark {
+  fill: var(--accent-warm);
+  transform-origin: 0 -4px;
+  animation: mcp-think 3s ease-in-out infinite;
+}
+
+@keyframes mcp-think {
+  0%, 70%, 100% { transform: scale(1) rotate(0deg); }
+  80% { transform: scale(1.2) rotate(45deg); }
+}
+
+.mcp-gate {
+  fill: var(--accent);
+}
+
+.mcp-gate-text {
+  fill: var(--surface);
+  font: 600 19px var(--mono);
+}
+
+.mcp-store {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.mcp-stalk {
+  stroke: #3a9a63;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.mcp-grain {
+  fill: #e9c98f;
+}
+
+.mcp-grain.found {
+  fill: var(--accent-warm);
+}
+
+.mcp-label {
+  fill: var(--ink-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Each ask leaves the tool, passes the gate and reaches the hub; the answer follows back a beat later. */
+.mcp-ask,
+.mcp-answer {
+  opacity: 0;
+  animation: mcp-ask 8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.mcp-ask rect {
+  fill: var(--surface);
+  stroke: var(--accent-warm);
+  stroke-width: 2;
+}
+
+.mcp-ask text {
+  fill: var(--ink);
+  font: 500 12px var(--mono);
+}
+
+.mcp-answer {
+  animation-name: mcp-answer;
+}
+
+.mcp-answer-sheet {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.mcp-answer-head {
+  fill: var(--accent);
+}
+
+.mcp-answer path {
+  stroke: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  stroke-width: 1;
+}
+
+.mcp-ask.a1, .mcp-answer.r1 { animation-delay: 2s; }
+.mcp-ask.a2, .mcp-answer.r2 { animation-delay: 4s; }
+.mcp-ask.a3, .mcp-answer.r3 { animation-delay: 6s; }
+
+@keyframes mcp-ask {
+  0% { transform: translateX(170px); opacity: 0; }
+  5% { opacity: 1; }
+  40% { transform: translateX(550px); opacity: 1; }
+  46%, 100% { transform: translateX(570px); opacity: 0; }
+}
+
+@keyframes mcp-answer {
+  0%, 46% { transform: translateX(560px); opacity: 0; }
+  52% { opacity: 1; }
+  86% { transform: translateX(170px); opacity: 1; }
+  92%, 100% { transform: translateX(150px); opacity: 0; }
+}
+
+/* Without motion, one ask and one answer stand on their wires. */
+@media (prefers-reduced-motion: reduce) {
+  .mcp-ask.a0 { opacity: 1; transform: translateX(260px); }
+  .mcp-answer.r0 { opacity: 1; transform: translateX(470px); }
+  .planted-seed { opacity: 0; }
+}
+
+@media (max-width: 30rem) {
+  .mcp-label {
+    font-size: 24px;
+  }
+}
+
+.tools {
+  font-size: var(--step-0);
+}
+
+.tools tbody th {
+  width: 12rem;
+}
+
+.tools code,
+p code.data,
+.findings code.data,
+.scroll th code.data {
+  padding: 0.125rem 0.375rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--accent-dark); /* 4.8:1 on its tint */
+  font-size: 0.875rem;
+  overflow-wrap: normal;
+}
+
+/* Forms: labels above fields; field errors beside the input; form-level error/success as plain text, never a box. */
+.narrow {
+  max-width: 32rem;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.notice {
+  max-width: 46rem;
+  padding: var(--space-3);
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+fieldset {
+  min-width: 0; /* browsers default a fieldset to its content's width, which overflows narrow cards */
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  max-width: var(--measure);
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  display: block;
+  font-weight: 650;
+}
+
+.hint {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-muted);
+}
+
+.field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--error);
+  font-weight: 650;
+}
+
+.field input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.field.has-error input {
+  border-color: var(--error);
+}
+
+/* A hint on its label's line: the label stays bold, the rule beside it smaller, lighter and plain. */
+.label-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  align-items: baseline;
+}
+
+.label-row .hint {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* A password with its Show button inside the field's right edge. */
+.password {
+  position: relative;
+}
+
+.password input {
+  padding-right: 5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  right: var(--space-1);
+  bottom: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--accent-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+
+/* Typed fields show focus as one border in the field's tone with a soft glow beside it: no gap and no second ring.
+   The transparent outline still draws in forced-colours mode. */
+.field :is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
+}
+
+.field.has-error :is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus-visible {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 20%, transparent);
+}
+
+/* Messages, one pattern across the hub: a pale box in the message's tone, a thin border, an icon, and the words in
+   the tone. Red for a problem, green for success. Text on the tint: red 5.8:1, green 7.4:1. */
+.error-summary,
+.form-problem,
+.form-error,
+.form-success {
+  --tone: var(--error);
+
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--surface));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--tone) 6%, var(--surface));
+  color: var(--tone);
+  font-weight: 600;
+}
+
+/* A message is as wide as the text it sits with, never the whole page. */
+.error-summary,
+.form-problem,
+.form-success {
+  max-width: var(--measure);
+}
+
+.form-success {
+  --tone: var(--badge-published);
+}
+
+/* Moved to by script so screen readers start there; it isn't a control, so it needs no focus ring of its own. */
+.error-summary:focus,
+.form-problem:focus {
+  outline: none;
+}
+
+/* The icon sits in the left padding, so sentences with links inside flow as normal text. */
+.form-problem,
+.form-error,
+.form-success {
+  position: relative;
+  padding-left: calc(var(--space-4) + 1.25rem + var(--space-2));
+}
+
+.form-problem::before,
+.form-error::before,
+.form-success::before {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-4);
+}
+
+.error-summary h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+}
+
+/* A mark before the words (a warning, or a tick for success); the words carry the meaning. */
+.error-summary h2::before,
+.form-problem::before,
+.form-error::before,
+.form-success::before {
+  content: "" / "";
+  flex: none;
+  width: 1.25rem;
+  height: 1.5em; /* centred on the first line */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23b3261e'/%3E%3Cpath d='M10 5v6' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='14.6' r='1.3' fill='white'/%3E%3C/svg%3E")
+    center / 1.25rem no-repeat;
+}
+
+.form-success::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%231d5c2e'/%3E%3Cpath d='m5.8 10.3 2.8 2.8 5.6-5.8' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.error-summary ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.error-summary a {
+  color: var(--error);
+  font-weight: 650;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.primary {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 650;
+}
+
+.primary:hover:not(:disabled) {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+}
+
+/* Buttons answer a press: a quick colour change and a slight sink while held. */
+.primary,
+.secondary,
+.account .nav-cta,
+.account .sign-in {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled),
+.account .nav-cta:active,
+.account .sign-in:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface)); /* green text stays 4.56:1 */
+}
+
+.primary:disabled {
+  opacity: 0.6;
+}
+
+.link-button {
+  min-height: 24px; /* WCAG 2.5.8 target size */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.field textarea,
+.field select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.field.has-error textarea,
+.field.has-error select {
+  border-color: var(--error);
+}
+
+.field legend {
+  font-weight: 650;
+}
+
+fieldset.field > .field {
+  margin: var(--space-3) 0 0;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--space-2);
+  align-items: start;
+  margin-top: var(--space-2);
+}
+
+.choice input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+}
+
+.choice .hint {
+  grid-column: 2;
+}
+
+/* The question stays bold; its answers read as plain options. */
+.choice label {
+  font-weight: 400;
+}
+
+.secondary {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.secondary:disabled {
+  opacity: 0.6;
+}
+
+.data {
+  font-family: var(--mono);
+  font-variant-ligatures: none; /* code shows exactly the characters typed, "://" included */
+  overflow-wrap: anywhere;
+}
+
+/* Upload: the steps as numbered circles joined by a line; done ones in green, the current one filled. */
+.steps {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.steps li {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.steps li:first-child {
+  flex: none;
+}
+
+/* The joining line grows to fill the space, so the steps spread evenly across the page. */
+.steps li + li::before {
+  content: "";
+  flex: 1 1 var(--space-4);
+  min-width: var(--space-4);
+  height: 2px;
+  background: var(--rule-strong);
+}
+
+.steps li.done + li::before,
+.steps li.done::before {
+  background: var(--accent);
+}
+
+.steps a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.steps a:hover .step-name {
+  text-decoration: underline;
+}
+
+.step-number {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.steps .done .step-number {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* A step that still needs something: a warm ring, which is all a phone shows. */
+.steps .todo .step-number {
+  border-color: var(--accent-warm);
+}
+
+.step-name {
+  display: grid;
+}
+
+.step-state {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: 400;
+}
+
+.steps a[aria-current="step"] {
+  color: var(--ink);
+}
+
+.steps a[aria-current="step"] .step-number {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+/* Phones: four circles in a row; the step's own heading below names it. */
+@media (max-width: 39.99rem) {
+  .steps .step-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+}
+
+/* The end of each step: Back on the left, Next on the right. */
+.step-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--measure);
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+a.secondary {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* What the curator asked for: the warm tone of "needs you", so it reads as the reason the page is open. */
+.curator-note {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--accent-warm) 55%, var(--surface));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent-warm) 7%, var(--surface));
+}
+
+.curator-note h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--step-0);
+  font-weight: 650;
+}
+
+.curator-note p {
+  margin: 0 0 var(--space-2);
+}
+
+.curator-note p:last-child {
+  margin: 0;
+}
+
+/* A step's sub-sections: one size for all of them, and a wide gap above to separate the groups. */
+.form-section,
+.dictionary h3,
+#links-h {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--step-1);
+  font-weight: 650;
+}
+
+/* The description's count toward its minimum. */
+.char-count {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-4);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.char-count.enough {
+  color: var(--badge-published);
+}
+
+/* Step 4: everything that will be sent, each line with its Change link. */
+.check-list {
+  max-width: var(--measure);
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.check-row {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.check-row + .check-row {
+  border-top: 1px solid var(--rule);
+}
+
+.check-row dt {
+  color: var(--ink-muted);
+}
+
+.check-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 39.99rem) {
+  .check-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .check-row dd:not(.check-change) {
+    grid-row: 2;
+  }
+
+  .check-change {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+/* Step 4: what is still needed, in the warm "needs you" tone, grouped under the step that fills it. */
+.check-missing {
+  max-width: var(--measure);
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--accent-warm) 55%, var(--surface));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent-warm) 7%, var(--surface));
+}
+
+.check-missing h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-0);
+  font-weight: 650;
+}
+
+.check-missing h4 {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+/* An empty line of the check list: the word in ink, marked by the warm dot (orange is never text). */
+.value-missing {
+  font-weight: 600;
+}
+
+.value-missing::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-1);
+  border-radius: 50%;
+  background: var(--accent-warm);
+  vertical-align: 0.1em;
+}
+
+.link-button.danger {
+  color: var(--error);
+}
+
+.drop-zone {
+  max-width: var(--measure);
+  padding: var(--space-4);
+  border: 2px dashed var(--rule-strong);
+  background: var(--surface);
+}
+
+.drop-zone label {
+  font-weight: 650;
+  font-size: var(--step-1);
+}
+
+.drop-zone input {
+  max-width: 100%;
+  margin-top: var(--space-3);
+  font: inherit;
+  font-size: 0; /* hides the browser's "No file chosen"; the list below names what was added */
+}
+
+.file-list {
+  max-width: var(--measure);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-row {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.file-row p {
+  margin: 0 0 var(--space-1);
+}
+
+.file-name {
+  font-weight: 650;
+}
+
+.tables,
+.missing {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-4);
+}
+
+/* Each missing field is a link on its own line: room enough for a 24px target at any zoom (WCAG 2.5.8). */
+.missing li {
+  padding-block: var(--space-1);
+}
+
+.author {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.findings-title {
+  font-weight: 650;
+}
+
+.findings ul {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-4);
+}
+
+.more-about,
+.dictionary {
+  max-width: var(--measure);
+  margin-top: var(--space-5);
+}
+
+.more-about > summary,
+.dictionary summary {
+  min-height: 24px;
+  margin-bottom: var(--space-3);
+  color: var(--accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dictionary details {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.dictionary summary {
+  overflow-wrap: anywhere;
+}
+
+.column-card {
+  margin-bottom: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.column-card legend {
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+
+.column-card .field {
+  margin: var(--space-3) 0 0;
+}
+
+/* React Aria injects this rule as an inline <style>, which our CSP blocks; it lives here instead. */
+[data-react-aria-pressable] {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.pick-popover {
+  box-sizing: border-box;
+  width: var(--trigger-width);
+  max-height: 18rem;
+  overflow: auto;
+  border: 2px solid var(--rule-strong);
+  background: var(--surface);
+}
+
+.pick-list {
+  outline: none;
+}
+
+.pick-list [role="option"] {
+  padding: var(--space-2);
+  cursor: pointer;
+}
+
+.pick-list [role="option"][data-focused] {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.pick-list [role="option"][data-selected] {
+  font-weight: 650;
+  text-decoration: underline;
+}
+
+.pick-list .muted {
+  margin: 0;
+  padding: var(--space-2);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.tags [role="row"] {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.action-bar {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3)
+    max(var(--space-4), calc((100% - var(--page)) / 2 + var(--space-4)));
+  border-top: 2px solid var(--rule-strong);
+  background: var(--surface);
+}
+
+.action-bar p {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+/* Phones: the status on its own line, then the three buttons sharing one row. */
+@media (max-width: 39.99rem) {
+  .action-bar {
+    padding-block: var(--space-2);
+  }
+
+  .action-bar p {
+    flex-basis: 100%;
+    font-size: var(--step--1);
+  }
+
+  .action-bar > :is(button, a) {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: var(--space-2);
+  }
+
+  /* Short words on a phone ("Save", "Submit"); the full name stays for screen readers. */
+  .phone-hide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+/* The page keeps room below the content, so the bar never hides a focused field (WCAG 2.4.11). */
+html:has(.action-bar) {
+  scroll-padding-bottom: 11rem;
+}
+
+main:has(.action-bar) {
+  padding-bottom: 11rem;
+}
+
+/* At 200% zoom a fixed bar would cover half the screen, so it joins the page instead. */
+@media (max-height: 30rem) {
+  .action-bar {
+    position: static;
+    margin-top: var(--space-5);
+  }
+
+  main:has(.action-bar) {
+    padding-bottom: var(--space-5);
+  }
+}
+
+.agreement legend {
+  margin-bottom: var(--space-2);
+  font-weight: 650;
+}
+
+.field.check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.field.check .field-error {
+  flex-basis: 100%;
+}
+
+.field.check input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+}
+
+.field.check label {
+  flex: 1;
+  font-weight: 400;
+}
+
+/* Dataset page: reads like a document; status and access are words in badges, never colour alone. */
+.record h1 {
+  margin-bottom: var(--space-2);
+}
+
+/* Where the reader is: Home › Datasets › this dataset. */
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+
+.breadcrumbs li + li::before {
+  content: "›";
+  margin-right: var(--space-2);
+  color: var(--ink-muted);
+}
+
+.breadcrumbs [aria-current="page"] {
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Dataset page: header, the next step, the tabs, then the facts; on wide screens the next step and facts sit beside. */
+.record-side > * + * {
+  margin-top: var(--space-4);
+}
+
+.record-side .next-step {
+  margin: var(--space-4) 0 0;
+}
+
+/* Phones: the facts after the description and tabs. Only non-essential facts move, so the reading order still makes sense. */
+@media (max-width: 55.99rem) {
+  .record {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .record-side {
+    display: contents; /* a plain div, so no landmark is lost */
+  }
+
+  /* The download comes before the long citation, which follows it, then the tabs, then the facts. */
+  .record-head {
+    display: contents;
+  }
+
+  .record-head > .cite-h,
+  .record-head > .citation,
+  .record-head > .cite-tools {
+    order: 1;
+  }
+
+  .record-body {
+    order: 2;
+  }
+
+  .record-side > .about-panel:last-child {
+    order: 3;
+  }
+}
+
+.side-tools p,
+.side-tools ul {
+  margin: 0;
+}
+
+.side-tools li + li {
+  margin-top: var(--space-1);
+}
+
+.about-panel {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.about-panel h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-1);
+}
+
+.about-panel .facts {
+  margin: 0;
+  border: 0;
+}
+
+/* Inside the panel the facts line up with its heading, not one step further in. */
+.about-panel .facts dt {
+  padding-left: 0;
+}
+
+@media (min-width: 56rem) {
+  .record {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-areas:
+      "head side"
+      "body side";
+    grid-template-rows: auto 1fr; /* a tall side column grows the body row, never the gap under the head */
+    align-items: start;
+    gap: 0 var(--space-5);
+  }
+
+  .record > .record-head {
+    grid-area: head;
+  }
+
+  .record > .record-side {
+    grid-area: side;
+    padding-top: var(--space-1);
+  }
+
+  .record > .record-body {
+    grid-area: body;
+  }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+/* Tags: quiet labels, never links (the card's title is the link), so they carry no underline, hover or pointer. Access is a pale tint of its tone, status an outline of its tone, so the two
+   never read alike; version and format are neutral grey. The word carries the meaning; the tone only reinforces it.
+   Every tone stays above 4.5:1 on its tint (the badge tones are 7:1 or more on white). */
+.badge {
+  padding: 0.125rem 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--badge, var(--ink-muted)) 22%, var(--surface));
+  border-radius: 4px; /* not a pill: pills are the clickable filter chips, and a label must not look like one */
+  background: color-mix(in srgb, var(--badge, var(--ink-muted)) 9%, var(--surface));
+  color: var(--badge, var(--ink-muted));
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge.status {
+  border-color: var(--badge);
+  background: var(--surface);
+}
+
+/* Version is a badge too (docs/PORTAL.md, screen 2), but a quiet one, so it never reads as a status or access tag. */
+.badge.version,
+.badge.format {
+  border-color: var(--rule);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.status.draft {
+  --badge: var(--badge-draft);
+}
+.status.submitted {
+  --badge: var(--badge-in-review);
+}
+.status.returned {
+  --badge: var(--badge-changes-requested);
+}
+.status.published {
+  --badge: var(--badge-published);
+}
+.status.withdrawn {
+  --badge: var(--badge-withdrawn);
+}
+.access.open {
+  --badge: var(--badge-open);
+}
+.access.cgiar {
+  --badge: var(--badge-cgiar);
+}
+.access.organisation {
+  --badge: var(--badge-organisation);
+}
+.access.restricted {
+  --badge: var(--badge-restricted);
+}
+.access.embargoed {
+  --badge: var(--badge-embargoed);
+}
+
+.cite-h {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--step-0);
+}
+
+.citation {
+  max-width: var(--measure);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.cite-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  margin: var(--space-1) 0 0;
+  font-size: var(--step--1);
+}
+
+.cite-tools .link-button {
+  font-size: inherit;
+}
+
+.next-step {
+  max-width: var(--measure);
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.next-step h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-1);
+}
+
+.downloads,
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+
+.downloads li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  overflow-wrap: anywhere;
+  font-size: var(--step--1);
+}
+
+a.download {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step-0);
+  text-decoration: none;
+}
+
+a.download::before {
+  content: "";
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m-5-5 5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+a.download .file-name {
+  display: block;
+  font-size: var(--step--1);
+  font-weight: 500;
+  word-break: break-all; /* file names have no spaces to wrap at */
+}
+
+.primary.download:hover {
+  color: var(--surface);
+}
+
+.tabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+  list-style: none;
+}
+
+.tabs a {
+  display: inline-block;
+  padding: var(--space-2) 0;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--ink);
+}
+
+.tabs a[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* Phones: one row that scrolls sideways, never two ragged rows; the cut-off last tab shows there is more. */
+@media (max-width: 39.99rem) {
+  .tabs ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs li {
+    flex: none;
+  }
+}
+
+.tab-panel {
+  max-width: var(--measure);
+  padding-top: var(--space-3);
+}
+
+.part h3,
+.tab-panel h3 {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--step-0);
+}
+
+table {
+  width: 100%;
+  margin-bottom: var(--space-4);
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+caption {
+  padding-bottom: var(--space-2);
+  font-size: var(--step-0);
+  font-weight: 650;
+  text-align: left;
+}
+
+th,
+td {
+  height: 2.25rem; /* a cell's height is its minimum */
+  padding: var(--space-2) 0.75rem var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  color: var(--ink-muted);
+  font-weight: 650;
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+/* Wide tables scroll inside their own box, so the page itself never scrolls sideways. */
+.scroll {
+  max-width: 100%;
+  margin-bottom: var(--space-4);
+  overflow-x: auto;
+}
+
+.scroll table {
+  margin-bottom: 0;
+}
+
+.scroll td,
+.scroll th {
+  overflow-wrap: normal;
+  min-width: 6rem;
+}
+
+/* Data tables: values stay on one line (the box scrolls), numbers line up on the right. */
+.scroll .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats td:not(:last-child),
+.stats th,
+.preview td,
+.preview th {
+  white-space: nowrap;
+}
+
+/* Banded rows and a firmer header rule, so the eye can follow a row across a wide table. */
+.stats thead th,
+.preview thead th {
+  border-bottom: 2px solid var(--rule-strong);
+}
+
+.stats tbody tr:nth-child(even),
+.preview tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--ink) 3%, var(--surface));
+}
+
+.stats tbody tr:hover,
+.preview tbody tr:hover {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+.stats th:first-child,
+.stats td:first-child,
+.preview th:first-child,
+.preview td:first-child {
+  padding-left: var(--space-2);
+}
+
+/* The preview's columns sit close together: values, not wide empty cells, fill the row. */
+.preview th,
+.preview td {
+  min-width: 0;
+  padding-inline: var(--space-2) var(--space-3);
+}
+
+.stats .type {
+  color: var(--ink-muted);
+}
+
+/* A column with empty cells: the count is darker, so the gaps are easy to spot. */
+.stats .gaps {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* A long note in the preview is cut, not allowed to stretch one row tall: the preview is a first look. */
+.preview td {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A tab with a data table uses the whole column; its sentences keep the reading width. */
+.tab-panel:has(.scroll) {
+  max-width: none;
+}
+
+.tab-panel > p {
+  max-width: var(--measure);
+}
+
+.picker ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.picker a {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.picker a[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  text-decoration: none;
+}
+
+.versions {
+  padding-left: 0;
+  list-style: none;
+}
+
+.versions > li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Search: a list with filters beside it on wide screens, above it on phones. */
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 40rem;
+}
+
+.search-row input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 2px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.search-layout {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 56rem) {
+  .search-layout {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  .search-layout > section:only-child {
+    grid-column: 1 / -1; /* no filters to show: the results area takes the full width */
+  }
+}
+
+.filters h2 {
+  margin-top: 0;
+  font-size: var(--step-1);
+}
+
+.filters summary {
+  padding-block: var(--space-1);
+  cursor: pointer;
+}
+
+.filter-tray > details {
+  margin-left: var(--space-3);
+}
+
+.filters {
+  font-size: var(--step--1);
+}
+
+.filters li,
+.chosen li {
+  padding-block: var(--space-1);
+}
+
+.results > li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.results .muted {
+  font-size: var(--step--1);
+}
+
+.results h3 {
+  margin: 0 0 var(--space-1);
+  line-height: 1.3;
+  text-wrap: balance; /* even line breaks; a year must not sit alone */
+}
+
+/* Results are a timetable (DESIGN.md): on a phone each row is a stacked record with labelled facts;
+   where the results area is wide enough, the facts line up in columns under one ruled header. */
+.results-table {
+  container-type: inline-size;
+}
+
+.result p,
+/* Access and format badges share one line, so a card stays short. */
+.result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.result .badges {
+  margin: 0;
+}
+
+.result .badges:empty {
+  display: none;
+}
+
+/* "23 datasets" with "Showing 1–10 of 23" on its right: one count line, not a second headline. */
+.results-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* A quiet line of information, not a headline: the cards are the content. Only the number is darker. */
+.results-count h2 {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step-0);
+  font-weight: 400;
+}
+
+.results-count strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.results-count p {
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+/* Nothing to show (no results, no files, no tables): one sentence in the count line's size and muted ink, so emptiness stays calm. */
+.no-results {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step-0);
+}
+
+.no-results strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.results-head {
+  display: none;
+}
+
+.result-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: var(--space-1) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.result-facts div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.result-facts dt {
+  font-weight: 400;
+}
+
+.result-facts dt::after {
+  content: ":";
+}
+
+.result-facts dd {
+  margin: 0;
+  color: var(--ink); /* the value carries the fact; its label stays muted */
+}
+
+/* "Organisation: X • Last updated: Dec 4, 2026 • Files: 1", as on the World Bank Data Catalog */
+.result-facts div:not(:last-child)::after {
+  content: "•" / "";
+  margin-left: var(--space-2);
+}
+
+@container (min-width: 44rem) {
+  .results-head,
+  .result {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11rem 9rem 3.5rem;
+    gap: 0 var(--space-3);
+  }
+
+  .results-head {
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--ink);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .result-facts,
+  .result-facts div {
+    display: contents;
+  }
+
+  .result-facts dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .result-facts dd {
+    padding-top: 0.15rem;
+    overflow-wrap: anywhere;
+  }
+
+  .result-facts div:not(:last-child)::after {
+    content: none; /* columns already separate the facts */
+  }
+
+  .results-table .num {
+    text-align: right;
+  }
+}
+
+/* The home page opens on a full-width ICRISAT-green band with the search. The shadow and clip paint the band
+   to the window edges without widening the page (no sideways scroll). */
+.home-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  margin-bottom: var(--space-4);
+  padding: var(--space-1) 0 0;
+  background: var(--accent);
+  box-shadow: 0 0 0 100vmax var(--accent);
+  clip-path: inset(0 -100vmax);
+  color: var(--surface);
+}
+
+.home-band-text {
+  align-self: center;
+  padding-bottom: var(--space-4);
+}
+
+/* The headline is the band's type moment: large, tight, set close to its lead. */
+.home-band h1 {
+  margin: var(--space-4) 0 var(--space-3);
+  font-size: clamp(2.375rem, 1.6rem + 2.6vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.home-band .lead {
+  max-width: 34rem;
+  margin: 0 0 var(--space-4);
+  color: var(--surface); /* 5.07:1 on the green */
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 56rem) {
+  .home-band {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    min-height: 22rem;
+  }
+
+  .home-band-text {
+    padding-bottom: var(--space-5);
+  }
+}
+
+/* The field: stems draw up from the soil, heads ripen, the lens lands on one. One sequence on load, then a slow sway. */
+.field-art {
+  display: block;
+  width: 100%;
+  max-height: 20rem;
+  margin-bottom: -1px; /* the soil meets the band's edge */
+  overflow: visible;
+}
+
+@media (max-width: 55.99rem) {
+  .field-art {
+    max-height: 9.5rem;
+    margin-top: calc(-1 * var(--space-2));
+  }
+}
+
+.field-sun {
+  fill: var(--accent-warm);
+  opacity: 0.85;
+  animation: field-rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.field-soil,
+.field-strata path,
+.field-stem,
+.field-leaf {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: field-draw 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.field-soil {
+  stroke: #e9c98f;
+  stroke-width: 3;
+  animation-duration: 0.7s;
+}
+
+.field-strata path {
+  stroke: rgb(255 255 255 / 0.18);
+  stroke-width: 1.5;
+  animation-duration: 1.2s;
+  animation-delay: 0.2s;
+}
+
+.field-stem {
+  stroke: #bfe6c9;
+  stroke-width: 3.2;
+}
+
+.field-leaf {
+  stroke: #8fd3a6;
+  stroke-width: 2.6;
+  animation-duration: 0.5s;
+}
+
+.field-plant.is-back .field-stem {
+  stroke: #66b985;
+}
+
+.field-plant.is-back .field-leaf {
+  stroke: #4fa36f;
+}
+
+.field-head {
+  fill: #f1dca8; /* ripe grain, buff on the green */
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: field-ripen 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.field-plant.is-back .field-head {
+  fill: #c9d79a;
+}
+
+.field-head.is-found {
+  fill: var(--accent-warm);
+}
+
+/* Each plant sways from its foot, a little out of step with its neighbours. */
+.field-plant {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: field-sway 7s ease-in-out 2.6s infinite alternate;
+}
+
+.field-lens {
+  fill: rgb(255 255 255 / 0.12);
+  stroke: var(--surface);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 40% 40%;
+  animation: field-find 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) 2.3s both;
+}
+
+/* The wave: stems start left to right-ish, leaves follow their stem, heads after the leaves. */
+.field-plant.w0 { --wave: 0.15s; }
+.field-plant.w1 { --wave: 0.3s; }
+.field-plant.w2 { --wave: 0.45s; }
+.field-plant.w3 { --wave: 0.6s; }
+.field-plant.w4 { --wave: 0.75s; }
+.field-plant.w5 { --wave: 0.9s; }
+.field-plant.w6 { --wave: 1.05s; }
+
+.field-plant .field-stem { animation-delay: var(--wave); }
+.field-plant .field-leaf { animation-delay: calc(var(--wave) + 0.55s); }
+.field-plant .field-head { animation-delay: calc(var(--wave) + 0.8s); }
+.field-plant.w1, .field-plant.w4 { animation-duration: 8.5s; animation-direction: alternate-reverse; }
+.field-plant.w2, .field-plant.w6 { animation-duration: 6.2s; }
+
+@keyframes field-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes field-ripen {
+  from { transform: scale(0); }
+}
+
+@keyframes field-rise {
+  from { transform: translateY(40px); opacity: 0; }
+}
+
+@keyframes field-sway {
+  from { transform: rotate(-1.1deg); }
+  to { transform: rotate(1.3deg); }
+}
+
+@keyframes field-find {
+  from { transform: translate(18px, 18px) scale(0.5); opacity: 0; }
+}
+
+/* The live field. The breeze: each plant leans from its foot, eased, as the pointer passes (set from script). */
+.field-lean {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+
+.field-head {
+  transition: fill 0.35s ease;
+}
+
+/* The lens glides along the row as the search changes; the class arrives after its first placement. */
+.field-lens-at.is-live {
+  transition: transform 0.85s cubic-bezier(0.5, 0, 0.2, 1.15);
+}
+
+.field-ping {
+  fill: none;
+  stroke: var(--accent-warm);
+  stroke-width: 2.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: field-ping 0.9s ease-out 0.6s;
+}
+
+@keyframes field-ping {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(2.1); opacity: 0; }
+}
+
+/* Grain lifts off the heads like data rising from the field: up, a little downwind, gone. */
+.field-mote {
+  fill: #f1dca8;
+  opacity: 0;
+  transform-box: fill-box;
+  animation: field-mote 9s ease-out infinite;
+}
+
+.field-mote.m0 { animation-delay: 3.2s; animation-duration: 8s; }
+.field-mote.m1 { animation-delay: 5.1s; animation-duration: 10s; }
+.field-mote.m2 { animation-delay: 3.9s; animation-duration: 9.5s; }
+.field-mote.m3 { animation-delay: 7.4s; animation-duration: 8.5s; }
+.field-mote.m4 { animation-delay: 4.6s; animation-duration: 11s; }
+.field-mote.m5 { animation-delay: 6.3s; animation-duration: 9s; fill: var(--accent-warm); }
+.field-mote.m6 { animation-delay: 8.8s; animation-duration: 10.5s; }
+.field-mote.m7 { animation-delay: 5.7s; animation-duration: 8s; }
+.field-mote.m8 { animation-delay: 9.6s; animation-duration: 12s; }
+.field-mote.m9 { animation-delay: 6.9s; animation-duration: 9.5s; }
+
+@keyframes field-mote {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  12% { opacity: 0.95; }
+  60% { opacity: 0.6; }
+  100% { transform: translate(34px, -120px) scale(1); opacity: 0; }
+}
+
+/* Now and then three birds cross the sky, right to left, flapping out of step. */
+.field-birds {
+  transform: translate(640px, 34px);
+  animation: field-fly 26s linear 6s infinite;
+}
+
+.field-bird {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: field-flap 0.5s ease-in-out infinite alternate;
+}
+
+.field-bird.b1 { animation-delay: -0.2s; }
+.field-bird.b2 { animation-delay: -0.35s; }
+
+@keyframes field-fly {
+  0% { transform: translate(640px, 40px); }
+  40% { transform: translate(-80px, 18px); }
+  100% { transform: translate(-80px, 18px); }
+}
+
+@keyframes field-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.6); }
+}
+
+/* Under the band on the bare home page: three ways in, with a warm rule above each, not boxed cards. */
+.ways-in {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+.ways-in li {
+  display: grid;
+  align-content: start;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 3px solid var(--accent-warm);
+}
+
+.ways-in svg {
+  grid-row: span 2;
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ways-in h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+
+.ways-in p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.home-band :focus-visible {
+  outline-color: var(--surface);
+}
+
+/* One white box joined to a square deep green magnifier button (the ICRISAT Dataverse pattern). */
+.home-band .search-row {
+  flex-wrap: nowrap;
+  gap: 0;
+  max-width: 36rem; /* about Google's width: long enough for a phrase, short enough to read as one box */
+}
+
+
+.home-band .search-row input {
+  flex: 1 1 auto;
+  min-height: 2.75rem; /* 44px: the smallest comfortable tap height */
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 6px 0 0 6px;
+  background: var(--surface);
+  font-size: 1.0625rem;
+}
+
+.home-band .search-row input::placeholder {
+  color: var(--ink-muted); /* 7.3:1, readable as a hint */
+}
+
+.home-band .primary {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  padding: 0;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0 6px 6px 0;
+  background: #0b4d2a; /* white text 9.9:1 */
+}
+
+.home-band .primary:hover:not(:disabled) {
+  background: #083a20;
+}
+
+
+/* Dataset cards on the home page: the same result markup as search, laid out as white cards. */
+.as-cards .results-head {
+  display: none;
+}
+
+.as-cards .results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-3);
+}
+
+.as-cards .results > li.result {
+  display: block;
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.as-cards .result-facts,
+.as-cards .result-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.as-cards .result-facts div:not(:last-child)::after {
+  content: "•" / "";
+  margin-left: 0; /* the flex gap spaces it evenly */
+}
+
+.as-cards .result-facts dt {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+/* Search results: the same cards, one per row. */
+.as-list .results {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Filters: a sidebar on wide screens, a tray on phones; each shows the same links. */
+.filter-side {
+  display: none;
+}
+
+.filter-side section {
+  margin-bottom: var(--space-4);
+}
+
+/* Group heads (Access, Category, Country) lead their options: larger and bolder than the 14px links. */
+.filter-side h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+@media (min-width: 56rem) {
+  .filter-side {
+    display: block;
+  }
+
+  .filter-tray {
+    display: none;
+  }
+}
+
+/* Active filters as chips; each "Remove" link is a 24 px target. */
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chosen .chip {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.chosen .chip a {
+  display: inline-block;
+  min-height: 24px;
+  font-weight: 600;
+}
+
+.clear-filters {
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.snippet {
+  max-width: var(--measure);
+}
+
+/* Pager: Previous, numbers, Next. Each link is a 2.75rem target; the current page is filled, not just coloured. */
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.pages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.pages a,
+.pages li[aria-hidden] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+}
+
+.pages a {
+  gap: 0.35em;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none; /* the bordered box says "button"; hover underlines */
+}
+
+.pages a:hover {
+  text-decoration: underline;
+}
+
+.pages a[rel="prev"]::before {
+  content: "‹" / "";
+}
+
+.pages a[rel="next"]::after {
+  content: "›" / "";
+}
+
+/* Wider than a phone: one joined strip, as on the World Bank Data Catalog. */
+@media (min-width: 30.01rem) {
+  .pages,
+  .pages ul {
+    gap: 0;
+  }
+
+  .pages {
+    width: fit-content;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .pages a,
+  .pages li[aria-hidden] {
+    border: 0;
+    border-left: 1px solid var(--rule);
+    border-radius: 0;
+  }
+
+  .pages > :first-child,
+  .pages > ul:first-child > li:first-child > a {
+    border-left: 0;
+  }
+
+  .pages a:focus-visible {
+    outline-offset: -4px; /* the strip clips anything outside it */
+  }
+}
+
+/* On a phone the numbers give way to "Page 3 of 8", so Previous and Next share one row with it. */
+.pages-of {
+  display: none;
+}
+
+@media (max-width: 30rem) {
+  .pages {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+
+  .pages ul {
+    display: none;
+  }
+
+  .pages-of {
+    display: block;
+  }
+}
+
+.pages a[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* My datasets: the title with its one primary action, then a one-line summary. */
+/* The title and its action share one line, the summary runs under both; on phones the action comes last. */
+.page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-4);
+}
+
+.page-head > div {
+  display: contents;
+}
+
+.page-head .my-stats {
+  grid-column: 1 / -1;
+}
+
+.page-head > a.primary {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+@media (max-width: 39.99rem) {
+  .page-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-head > a.primary {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: start;
+    margin-top: var(--space-3);
+  }
+}
+
+.page-head {
+  margin-top: var(--space-5);
+}
+
+.page-head h1 {
+  margin: 0;
+}
+
+a.primary,
+.row-links a.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--surface);
+  text-decoration: none;
+}
+
+a.primary:hover {
+  color: var(--surface);
+}
+
+/* A one-line summary under a heading (people, review queue). */
+.my-summary {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+}
+
+.my-summary a {
+  color: inherit;
+  text-decoration-color: var(--rule-strong);
+}
+
+.my-summary a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.my-empty {
+  margin-top: var(--space-3);
+}
+
+.my-empty .no-results {
+  margin-bottom: var(--space-3);
+}
+
+/* A new owner's road: three steps joined by a line, the first one theirs; stacked on phones. */
+.my-path-panel {
+  max-width: 52rem;
+  padding: var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.my-path-panel h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--step-1);
+}
+
+.my-path {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-path li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  color: var(--ink-muted);
+}
+
+.my-path .step-number {
+  grid-row: span 2;
+}
+
+.my-path strong {
+  color: var(--ink);
+}
+
+.my-path li:first-child .step-number {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.my-path li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(2rem + var(--space-1));
+  bottom: calc(var(--space-1) - var(--space-4));
+  left: calc(1rem - 1px);
+  width: 2px;
+  background: var(--rule-strong);
+}
+
+.my-path li:last-child .step-number {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.my-path-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+@media (min-width: 48rem) {
+  .my-path {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .my-path li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: var(--space-1);
+  }
+
+  .my-path .step-number {
+    grid-row: auto;
+    margin-bottom: var(--space-2);
+  }
+
+  /* The line runs across, from one circle to the next. */
+  .my-path li:not(:last-child)::after {
+    top: 1rem;
+    bottom: auto;
+    left: calc(2rem + var(--space-2));
+    right: calc(var(--space-2) - var(--space-4));
+    width: auto;
+    height: 2px;
+  }
+}
+
+.dataset-group h2 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--step-1);
+  font-weight: 650;
+}
+
+/* What needs the owner: a card in the logo's warm tone (a tint and border, never orange text). */
+.needs-you-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.needs-you {
+  position: relative; /* full width, lined up with the lists below it */
+  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + 1.75rem);
+  border: 1px solid color-mix(in srgb, var(--accent-warm) 55%, var(--surface));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent-warm) 7%, var(--surface));
+}
+
+.needs-you::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-3) + 0.2rem);
+  left: var(--space-4);
+  width: 1.25rem;
+  height: 1.25rem;
+  background: #a85410; /* the warm tone, dark enough for a 3:1 icon */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.needs-you.draft::before {
+  background: var(--ink-muted);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E");
+}
+
+.needs-you.draft {
+  border-color: var(--rule);
+  background: var(--surface);
+}
+
+.needs-you h3,
+.dataset-row h3 {
+  margin: 0;
+  font-size: var(--step-0);
+}
+
+.needs-you .row-badges {
+  display: flex;
+  margin-top: var(--space-1);
+}
+
+.needs-you .waits {
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.row-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+/* Everything else: one ruled row each, title and status left, badges and "⋯" right. */
+.dataset-rows {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.dataset-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.dataset-row + .dataset-row {
+  border-top: 1px solid var(--rule);
+}
+
+.dataset-row .waits {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.row-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* Row menus ("⋯"): a round quiet trigger, then a small card headed "Actions" with one icon-and-word item per line. */
+.action-menu {
+  position: relative;
+}
+
+.action-menu summary {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--ink-muted);
+  font-size: 1.25rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.action-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.action-menu summary:hover,
+.action-menu[open] summary {
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+  color: var(--ink);
+}
+
+.action-menu summary:focus-visible {
+  outline-offset: 0;
+}
+
+.action-menu-panel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 5;
+  width: max-content;
+  min-width: 13rem;
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-1);
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.1);
+}
+
+.action-menu-head {
+  margin: 0 calc(-1 * var(--space-1)) var(--space-1);
+  padding: var(--space-1) var(--space-4) var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.action-menu-panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* One menu item: icon then word, the whole line is the target. Plain ink, no underline; a soft grey wash on hover. */
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-item:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  color: var(--ink);
+}
+
+.menu-item:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.menu-item::before {
+  content: "";
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--ink-muted);
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-message {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E");
+}
+
+.icon-share {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20'/%3E%3Ccircle cx='10' cy='8' r='3.5'/%3E%3Cpath d='M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.4M15.5 4.6a3.5 3.5 0 0 1 0 6.8'/%3E%3C/svg%3E");
+}
+
+.icon-version {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='12' height='12' rx='2'/%3E%3Cpath d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2M14 11v6M11 14h6'/%3E%3C/svg%3E");
+}
+
+.icon-key {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='15.5' cy='8.5' r='4.5'/%3E%3Cpath d='M12.3 11.7 4 20m2.5-2.5L9 20m-.5-5.5L11 17'/%3E%3C/svg%3E");
+}
+
+.icon-list {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'/%3E%3C/svg%3E");
+}
+
+.icon-plus {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+}
+
+.icon-review {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E");
+}
+
+.icon-admin {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2'/%3E%3Ccircle cx='9' cy='17' r='2'/%3E%3C/svg%3E");
+}
+
+/* A card's "⋯" sits in its top-right corner, clear of the title. */
+.needs-you {
+  position: relative;
+}
+
+.needs-you > .action-menu {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+.needs-you > h3 {
+  padding-right: 2.75rem;
+}
+
+.show-all {
+  display: inline-block;
+  margin-top: var(--space-2);
+}
+
+.fold summary {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fold[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+/* Phones: badges drop under the title; "⋯" stays on the right. */
+@media (max-width: 39.99rem) {
+  .dataset-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .dataset-row .row-badges {
+    grid-row: 2;
+  }
+
+  .dataset-row .action-menu {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  .needs-you {
+    padding-left: calc(var(--space-3) + 1.75rem);
+  }
+
+  .needs-you::before {
+    left: var(--space-3);
+  }
+}
+
+/* The review queue, admin lists, sharing and threads: one card per item. */
+.my-datasets,
+.thread {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.my-datasets > li,
+.thread > li {
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* Items sit in as many columns as fit, so a long list stays scannable on a wide screen. */
+.my-datasets {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.my-datasets h3 {
+  margin: 0 0 var(--space-1);
+}
+
+.my-datasets p,
+.thread p {
+  margin: 0 0 var(--space-2);
+}
+
+.thread > li > :last-child {
+  margin-bottom: 0;
+}
+
+/* Your own messages: a light green card, so whose turn it is reads at a glance; the order stays the thread's. */
+.thread > li.mine {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.thread .author {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* Messages: the status, then the dataset's own link, on one line. */
+.messages .badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+/* Reading ends, writing starts: a heading and room above the box. */
+.messages .write {
+  margin-top: var(--space-5);
+}
+
+.messages .write h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step-1);
+}
+
+/* The label block: a record's key facts in a ruled grid, like the label on an accession card. */
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  max-width: 46rem;
+  margin: var(--space-3) 0 var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.facts > :nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.facts dt,
+.facts dd {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.facts dt {
+  border-right: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+/* Narrow screens stack the label block; the short side panel keeps its two columns. */
+@media (max-width: 30rem) {
+  :not(.about-panel) > .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :not(.about-panel) > .facts dt {
+    padding-bottom: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+}
+
+/* A search is loading: grey bars stand where the results will be. */
+.skeleton {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skeleton li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.skeleton span {
+  display: block;
+  width: 60%;
+  height: 1rem;
+  margin-block: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--rule);
+}
+
+.skeleton span + span {
+  width: 90%;
+}
+
+/* The next page is loading. If it takes more than 0.3 s, bars take the page's place; the page stays
+   mounted underneath, so nothing typed is lost if the load fails. */
+.page-skeleton {
+  max-width: 46rem;
+  padding-top: var(--space-5);
+}
+
+.page-loading {
+  animation: appear 0s linear 0.3s both;
+}
+
+main[aria-busy="true"] > :not(.page-loading) {
+  animation: leave 0s linear 0.3s both;
+}
+
+@keyframes leave {
+  to {
+    visibility: hidden;
+    height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+}
+
+.page-skeleton .skeleton-heading {
+  width: 40%;
+  height: 1.75rem;
+  margin-bottom: var(--space-4);
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Sign-in and activation: the white form joined to a green panel with the field, one card on wide screens. */
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 60rem;
+  margin: var(--space-5) auto 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(16 42 28 / 0.06), 0 12px 32px -12px rgb(16 42 28 / 0.18);
+}
+
+.auth-panel {
+  padding: var(--space-5);
+}
+
+.auth-aside {
+  display: none;
+}
+
+@media (min-width: 52rem) {
+  .auth-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .auth-aside {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5) var(--space-5) 0;
+    background: var(--accent);
+    color: var(--surface);
+  }
+}
+
+.auth-panel .primary {
+  width: 100%;
+}
+
+.auth-aside-title {
+  max-width: 20ch;
+  text-wrap: balance;
+  margin: 0 0 var(--space-4);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.auth-aside ul {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: auto;
+}
+
+.auth-aside li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.auth-aside li svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  fill: none;
+  stroke: #f1dca8;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.auth-aside .field-art {
+  max-height: 14rem;
+  margin-top: var(--space-4);
+}
+
+.auth-panel h1 {
+  margin-top: 0;
+}
+
+.auth-panel > :last-child {
+  margin-bottom: 0;
+}
+
+.auth-help {
+  margin-top: var(--space-4);
+}
+
+/* On a phone the form sits on the page itself: no panel, so the words get the whole width. */
+@media (max-width: 30rem) {
+  .auth-layout {
+    margin-top: var(--space-4);
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .auth-panel {
+    padding: 0;
+  }
+
+  .error-summary {
+    padding-inline: var(--space-3);
+  }
+}
+
+/* The file chooser's own button styled like the portal's secondary button; the input stays native. */
+.drop-zone input::file-selector-button {
+  min-height: 2.75rem;
+  margin-right: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--step-0);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* Sharing: settings, not a document, so section headings stay one step above the text. */
+.sharing {
+  max-width: var(--measure);
+}
+
+.sharing h2 {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--step-1);
+  font-weight: 650;
+}
+
+.sharing h1 {
+  margin-bottom: var(--space-1);
+}
+
+.sharing .needs-you p,
+.sharing .grantee {
+  margin: 0;
+}
+
+.sharing .needs-you > * + * {
+  margin-top: var(--space-2);
+}
+
+.sharing .dataset-rows {
+  margin-bottom: var(--space-3);
+}
+
+/* Review: reading on the left, the decision beside it and in view; on narrow screens the decision follows the reading. */
+.review h2 {
+  font-size: var(--step-1);
+  font-weight: 650;
+}
+
+.review-body > section,
+.review-body > .facts {
+  margin-top: var(--space-5);
+}
+
+.review-body > .needs-you,
+.review-body > :first-child {
+  margin-top: var(--space-3);
+}
+
+.review-side > * + * {
+  margin-top: var(--space-4);
+}
+
+.review .needs-you-h {
+  margin: 0 0 var(--space-1);
+  font-size: var(--step-0);
+}
+
+.review .needs-you p {
+  margin: 0;
+}
+
+.decide p {
+  margin: 0 0 var(--space-3);
+}
+
+.decide .fold {
+  margin-top: var(--space-4);
+}
+
+.latest-body {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  white-space: pre-line;
+}
+
+.latest p {
+  margin: 0 0 var(--space-2);
+}
+
+.danger-zone summary,
+.danger-zone .secondary {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.danger-zone .secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+}
+
+.review-queue {
+  max-width: var(--measure);
+}
+
+.dataset-row h2 {
+  margin: 0;
+  font-size: var(--step-0);
+}
+
+@media (max-width: 55.99rem) {
+  .review {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .review-side {
+    order: 1;
+    margin-top: var(--space-5);
+  }
+
+  /* The whole thread sits just above on narrow screens. */
+  .latest {
+    display: none;
+  }
+}
+
+@media (min-width: 56rem) {
+  .review {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-areas:
+      "head side"
+      "body side";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 0 var(--space-5);
+  }
+
+  .review-head {
+    grid-area: head;
+  }
+
+  .review-body {
+    grid-area: body;
+  }
+
+  .review-side {
+    position: sticky;
+    top: var(--space-4);
+    grid-area: side;
+    margin-top: var(--space-5);
+  }
+
+  .review-jump {
+    display: none;
+  }
+}
+
+/* Admin: a wider column of rows; each row's forms fold out underneath it. */
+.admin {
+  max-width: var(--measure);
+}
+
+/* Wide enough for the code examples to keep their lines. */
+.tokens {
+  max-width: 48rem;
+}
+
+.admin h2,
+.tokens h2 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--step-1);
+  font-weight: 650;
+}
+
+.admin-add {
+  margin-top: var(--space-4);
+}
+
+.row-text {
+  margin: 0;
+  overflow-wrap: anywhere; /* long email addresses wrap instead of running under the badge */
+}
+
+.dataset-row > .row-fold,
+.row-folds {
+  grid-column: 1 / -1;
+}
+
+/* Phones: a person's role badge goes under their name, so the email gets the full width and wraps less. */
+@media (max-width: 39.99rem) {
+  .person {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .person > .badge {
+    justify-self: start;
+  }
+}
+
+.row-folds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+.row-folds > details[open] {
+  flex-basis: 100%;
+}
+
+.row-fold summary {
+  font-size: var(--step--1);
+}
+
+.dataset-row.off strong {
+  color: var(--ink-muted);
+}
+
+.waits code.data {
+  margin-right: var(--space-1);
+}
+
+.badge.role.admin {
+  --badge: var(--badge-published);
+}
+
+.badge.role.curator {
+  --badge: var(--badge-open);
+}
+
+.once-box {
+  margin-bottom: var(--space-4);
+}
+
+.copy-row {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.copy-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Phones: the email gets its own line under the name, so it breaks less. */
+@media (max-width: 39.99rem) {
+  .row-text > .muted,
+  .row-text > .waits {
+    display: block;
+  }
+}
+
+.badge.token-expired {
+  --badge: var(--badge-withdrawn);
+}
+
+.badge.token-soon {
+  --badge: var(--badge-in-review);
+}
+
+.once-box .hint {
+  margin: 0;
+}
+
+/* The menu's own link, shown on every screen size (the copies of the header links above are phones only). */
+.account-menu-links.always {
+  display: block;
+}
+
+/* A long filter's search box and its "Show all" fold, sized to the narrow sidebar. */
+.facet-find {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--space-2) + 1.375rem);
+  /* A magnifier, in the muted ink, so the box reads as a search at a glance. */
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a5560' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat left var(--space-2) center / 1rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  font-size: var(--step--1);
+}
+
+/* Same 14px Public Sans as the filter links, in the normal ink: a result, not a hint. */
+.facet-none {
+  margin: 0;
+  padding-block: var(--space-1);
+  color: var(--ink);
+}
+
+.show-rest summary {
+  font-size: var(--step--1);
+}
+
+/* Empty and nothing-found states: a small field picture beside the words and the one thing to do. */
+.empty-state {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  max-width: 40rem;
+  margin: var(--space-3) 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed color-mix(in srgb, var(--accent) 35%, var(--rule));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 3%, var(--surface));
+}
+
+.empty-state > div > * {
+  margin: 0;
+}
+
+.empty-state > div > * + * {
+  margin-top: var(--space-3);
+}
+
+.empty-art {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  overflow: visible;
+}
+
+.empty-sky {
+  fill: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+
+.empty-soil {
+  fill: none;
+  stroke: #b98a4e; /* dry soil; decoration, beside words that carry the meaning */
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.empty-furrow {
+  fill: none;
+  stroke: color-mix(in srgb, #b98a4e 45%, var(--surface));
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.empty-stem {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: field-draw 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+}
+
+.empty-leaf {
+  fill: var(--accent);
+  transform-box: fill-box;
+  animation: field-ripen 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.empty-leaf.left {
+  transform-origin: 100% 100%;
+  animation-delay: 0.75s;
+}
+
+.empty-leaf.right {
+  fill: #3a9a63;
+  transform-origin: 0% 100%;
+  animation-delay: 0.95s;
+}
+
+/* The lens sweeps across the bare soil once, looking, and settles. */
+.empty-lens {
+  fill: rgb(255 255 255 / 0.7);
+  stroke: var(--accent-dark);
+  stroke-width: 4;
+  stroke-linecap: round;
+  animation: empty-look 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.2s both;
+}
+
+@keyframes empty-look {
+  0% { transform: translate(-22px, 8px); }
+  35% { transform: translate(26px, 2px); }
+  70% { transform: translate(-6px, 6px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* The 404 plot: seedlings come up column by column, left to right, then the lens sweeps the rows for good. */
+.lost-art {
+  width: min(22rem, 86vw);
+  height: auto;
+  overflow: visible;
+}
+
+.lost-plot {
+  fill: #f4ead8; /* dry soil seen from above */
+}
+
+.lost-bed {
+  fill: #ead9b8; /* one raised bed per digit */
+}
+
+.lost-seed {
+  fill: #c9a26b;
+}
+
+.lost-leaf {
+  fill: var(--accent);
+}
+
+.lost-leaf.right {
+  fill: #3a9a63;
+}
+
+.lost-seedling {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: field-ripen 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: calc(0.15s + var(--col) * 0.07s);
+}
+
+.lost-seedling.d0 { --col: 0; }
+.lost-seedling.d1 { --col: 1; }
+.lost-seedling.d2 { --col: 2; }
+.lost-seedling.d4 { --col: 4; }
+.lost-seedling.d5 { --col: 5; }
+.lost-seedling.d6 { --col: 6; }
+.lost-seedling.d8 { --col: 8; }
+.lost-seedling.d9 { --col: 9; }
+.lost-seedling.d10 { --col: 10; }
+
+.lost-lens {
+  fill: rgb(255 255 255 / 0.55);
+  stroke: var(--accent-dark);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform: translate(62px, 140px);
+  animation: lost-sweep 9s cubic-bezier(0.45, 0, 0.55, 1) 1.1s infinite;
+}
+
+/* Row by row across the plot, like reading a field, then back to the start. */
+@keyframes lost-sweep {
+  0% { transform: translate(62px, 140px); }
+  18% { transform: translate(258px, 128px); }
+  30% { transform: translate(250px, 86px); }
+  50% { transform: translate(70px, 74px); }
+  62% { transform: translate(150px, 48px); }
+  75% { transform: translate(246px, 56px); }
+  100% { transform: translate(62px, 140px); }
+}
+
+/* Sent for review: the seed falls and lands, the soil ripples, it sprouts, and the curator's lens arrives. */
+.submitted-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.submitted-head h1 {
+  margin: 0;
+}
+
+.planted-art {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  overflow: visible;
+}
+
+.planted-seed {
+  fill: #b98a4e;
+  animation: planted-drop 0.6s cubic-bezier(0.55, 0, 1, 0.45) 0.1s both, planted-sink 0.4s ease-in 0.75s forwards;
+}
+
+@keyframes planted-drop {
+  from { transform: translateY(-70px); }
+}
+
+@keyframes planted-sink {
+  to { transform: translateY(6px); opacity: 0; }
+}
+
+.planted-ripple {
+  fill: none;
+  stroke: #b98a4e;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: planted-ripple 0.7s ease-out 0.7s;
+}
+
+@keyframes planted-ripple {
+  from { opacity: 0.9; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.5) translateY(-4px); }
+}
+
+.planted-sprout .empty-stem { animation-delay: 1s; }
+.planted-sprout .empty-leaf.left { animation-delay: 1.6s; }
+.planted-sprout .empty-leaf.right { animation-delay: 1.8s; }
+
+.planted-lens {
+  fill: rgb(255 255 255 / 0.65);
+  stroke: var(--accent-warm);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transform: translate(84px, 40px);
+  animation: planted-arrive 0.8s cubic-bezier(0.3, 1.3, 0.5, 1) 2.2s both, planted-hover 3.6s ease-in-out 3s infinite alternate;
+}
+
+@keyframes planted-arrive {
+  from { transform: translate(130px, 10px) scale(0.4); opacity: 0; }
+}
+
+@keyframes planted-hover {
+  from { transform: translate(84px, 40px); }
+  to { transform: translate(78px, 46px); }
+}
+
+/* The page that isn't there: the large picture beside a plain explanation and one button. */
+.lost {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-5);
+  align-items: center;
+  max-width: 52rem;
+  margin: var(--space-5) auto 0;
+}
+
+@media (min-width: 40rem) {
+  .lost {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+.lost h1 {
+  margin-top: 0;
+}
+
+.lost .lead {
+  max-width: 32rem;
+}
+
+.lost-actions {
+  margin-top: var(--space-4);
+}
+
+/* Result cards answer the pointer: the border turns green, so the whole card reads as one target. */
+.as-cards .results > li.result {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.as-cards .results > li.result:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
+  box-shadow: 0 6px 18px -10px rgb(16 42 28 / 0.25);
+}
+
+/* Sent for review: the confirmation, where the dataset is now (the upload step circles, stacked), then one button. */
+.submitted .progress {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.submitted .progress li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--ink-muted);
+}
+
+.submitted .progress .done .step-number {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.submitted .progress [aria-current="step"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.submitted .progress [aria-current="step"] .step-number {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.submitted h2 {
+  font-size: var(--step-1);
+}
+
+.submitted-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  margin-top: var(--space-5);
+}
+
+/* The signed-in header: each page an icon and its name, the page you are on in a soft green pill; "Start a
+ * dataset" the one green button (.nav-cta); a thin rule, then the circle with a chevron that says it opens a menu.
+ * (.account .x beats the older ".account a" link look.) */
+.account {
+  gap: 0 var(--space-1);
+}
+
+.account .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.account .nav-link::before {
+  content: "";
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.account .nav-link:hover {
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  color: var(--ink);
+}
+
+.account .nav-link[aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  box-shadow: none;
+  color: var(--accent-dark);
+}
+
+/* The rule before the circle: pages on the left of it, you on the right. */
+.account > li:has(> .account-menu) {
+  margin-left: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--rule);
+}
+
+.account-menu summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px 4px 2px 2px;
+  border-radius: 999px;
+  transition: box-shadow 120ms ease;
+}
+
+.account-menu summary:hover,
+.account-menu[open] summary {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.account-menu .chevron {
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--ink-muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 120ms ease;
+}
+
+.account-menu[open] .chevron {
+  transform: rotate(180deg);
+}
+
+/* Phones: only the circle shows, so it needs no rule beside it. */
+@media (max-width: 39.99rem) {
+  .account > li:has(> .account-menu) {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account .nav-link,
+  .account-menu summary,
+  .account-menu .chevron {
+    transition: none;
+  }
+}
+
+/* My datasets at a glance: a stat strip. Big number over a small word, thin rules between, no boxes. */
+.my-stats {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+
+.my-stats li {
+  padding: 0 var(--space-4);
+}
+
+.my-stats li:first-child {
+  padding-left: 0;
+}
+
+.my-stats li + li {
+  border-left: 1px solid var(--rule);
+}
+
+.my-stats .stat {
+  display: grid;
+  gap: 0.125rem;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  text-decoration: none;
+}
+
+.my-stats .stat strong {
+  color: var(--ink);
+  font-size: var(--step-2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.my-stats .stat span {
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 120ms ease;
+}
+
+.my-stats .stat:hover span {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* What needs the owner is the one number in the warm tone. */
+.my-stats .needs strong,
+.my-stats .needs span,
+.my-stats .needs:hover span {
+  color: #a85410;
+}
+
+.my-stats .needs span {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-stats .stat span {
+    transition: none;
+  }
+}
+
+/* On a phone the four stay on one line: a smaller number, tighter rules. */
+@media (max-width: 39.99rem) {
+  .my-stats {
+    flex-wrap: nowrap;
+    margin-bottom: var(--space-2);
+  }
+
+  .my-stats li {
+    padding: 0 var(--space-2);
+  }
+
+  .my-stats .stat strong {
+    font-size: var(--step-1);
+  }
+
+  .my-stats .stat span {
+    white-space: nowrap;
+  }
+}
+
+/* A draft's progress: a slim green bar, then the count and the last edit in small words. */
+.draft-progress {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 24rem;
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.draft-progress progress {
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 10%, var(--surface));
+  appearance: none;
+  overflow: hidden;
+}
+
+.draft-progress progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 10%, var(--surface));
+}
+
+.draft-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.draft-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* The filter: one slim bar, the field and a small grey square at its end (a magnifier while empty,
+   a clear button once you type). Focus rings the whole bar. */
+.my-filter {
+  max-width: 28rem;
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+.my-filter:has(.filter-row) {
+  max-width: 20rem;
+}
+
+.my-filter:has(.filter-row) label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.my-filter .filter-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding: 0.25rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.my-filter .filter-row:hover {
+  border-color: var(--ink-muted);
+}
+
+.my-filter .filter-row:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
+}
+
+.my-filter .filter-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0.25rem var(--space-2) 0.25rem var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.my-filter .filter-row input:focus-visible {
+  outline: 2px solid transparent; /* the bar shows focus; this still draws in forced-colours mode */
+  box-shadow: none;
+}
+
+.my-filter .filter-row input::-webkit-search-cancel-button {
+  appearance: none; /* the end button clears it */
+}
+
+.my-filter .filter-end {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E");
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: #eef1ef;
+  color: var(--ink-muted);
+}
+
+.my-filter .filter-end::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.my-filter .filter-clear {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
+  cursor: pointer;
+}
+
+.my-filter .filter-clear::before {
+  animation: filter-turn 160ms ease; /* only the icon turns, the button stays put */
+}
+
+.my-filter .filter-clear:hover {
+  background: #dfe5e1;
+  color: var(--accent-dark);
+}
+
+@keyframes filter-turn {
+  from {
+    transform: rotate(-90deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-filter .filter-row {
+    transition: none;
+  }
+
+  .my-filter .filter-clear::before {
+    animation: none;
+  }
+}
+
+/* A card's main action: compact, with an arrow that steps forward on hover, so it reads as "carry on". */
+.needs-you .row-links a.primary {
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-4);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+.needs-you .row-links a.primary::after {
+  content: "";
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 160ms ease;
+}
+
+.needs-you .row-links a.primary:hover {
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.16);
+  transform: translateY(-1px);
+}
+
+.needs-you .row-links a.primary:hover::after {
+  transform: translateX(3px);
+}
+
+.needs-you .row-links a.primary:active {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needs-you .row-links a.primary,
+  .needs-you .row-links a.primary::after {
+    transition: none;
+  }
+
+  .needs-you .row-links a.primary:hover,
+  .needs-you .row-links a.primary:hover::after {
+    transform: none;
+  }
+}
+
+/* Start a dataset: a white disc with the plus cut out of it, so the button's green shows through;
+   the button lifts on hover, like the cards' "Continue editing". */
+a.primary:has(> .start-plus) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+.start-plus {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  background: var(--surface);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM11 7h2v4h4v2h-4v4h-2v-4H7v-2h4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+a.primary:has(> .start-plus):hover {
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.16);
+  transform: translateY(-1px);
+}
+
+a.primary:has(> .start-plus):active {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.primary:has(> .start-plus) {
+    transition: none;
+  }
+
+  a.primary:has(> .start-plus):hover {
+    transform: none;
+  }
+}
+
+/* Request access: who decides, the owner's conditions as a quoted note, the form (a tap away on phones). */
+.owner-conditions,
+.request-sent-purpose {
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 3%, var(--surface));
+}
+
+.owner-conditions p,
+.request-sent-purpose p {
+  margin: 0;
+}
+
+.owner-conditions .label,
+.request-sent-purpose .label {
+  margin-bottom: var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+
+.request-sent-purpose p:last-child {
+  white-space: pre-line;
+}
+
+.request-form > summary {
+  display: none;
+}
+
+.agreement.has-error .field-error {
+  margin: 0 0 var(--space-2);
+}
+
+.request-privacy {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 55.99rem) {
+  .request-form > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--surface);
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .request-form > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .request-form[open] > summary {
+    display: none;
+  }
+}

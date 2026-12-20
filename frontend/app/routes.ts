@@ -1,0 +1,26 @@
+import { type RouteConfig, index, route } from "@react-router/dev/routes";
+
+export default [
+  index("routes/home.tsx"),
+  route("sign-in", "routes/sign-in.tsx"),
+  route("activate", "routes/activate.tsx"),
+  route("workspace", "routes/workspace.tsx"),
+  route("workspace/new", "routes/workspace-new.tsx"),
+  route("workspace/datasets/:id/edit", "routes/workspace-edit.tsx"),
+  route("workspace/datasets/:id/submitted", "routes/workspace-submitted.tsx"),
+  route("workspace/datasets/:id/messages", "routes/workspace-messages.tsx"),
+  route("workspace/datasets/:id/sharing", "routes/workspace-sharing.tsx"),
+  route("review", "routes/review.tsx"),
+  route("account/tokens", "routes/account-tokens.tsx"),
+  route("ai-tools", "routes/ai-tools.tsx"),
+  route("admin", "routes/admin.tsx"),
+  route("admin/organisations", "routes/admin-organisations.tsx"),
+  route("admin/categories", "routes/admin-categories.tsx"),
+  route("review/:id", "routes/review-dataset.tsx"),
+  route("datasets/:id", "routes/dataset.tsx"),
+  route("datasets/:id/versions/:number", "routes/dataset-version.tsx"),
+  route("robots.txt", "routes/robots.ts"),
+  route("llms.txt", "routes/api-forward.ts", { id: "llms" }),
+  route(".well-known/api-catalog", "routes/api-forward.ts", { id: "api-catalog" }),
+  route("*", "routes/not-found.tsx"),
+] satisfies RouteConfig;

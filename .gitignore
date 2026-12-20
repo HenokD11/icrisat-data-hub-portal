@@ -1,0 +1,50 @@
+# Raw and private research data
+raw/
+data/
+backend/files/
+backend/tests/artifacts/
+
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python environments
+.venv/
+.venv-*/
+venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# Local databases
+*.duckdb
+*.sqlite
+*.sqlite3
+
+# Frontend dependencies
+node_modules/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.cursor/
+
+
+# Local research/reference documents (not in GitHub PRs)
+docs1/
+AGENTS.md
+
+# Session handoff notes (local only, never commit)
+handoff.md
+handover.md

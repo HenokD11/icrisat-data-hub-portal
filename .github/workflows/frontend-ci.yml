@@ -1,0 +1,91 @@
+name: Frontend CI
+
+on:
+  pull_request:
+    paths: ["frontend/**", ".github/workflows/frontend-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["frontend/**", "backend/src/**", "backend/uv.lock", ".github/workflows/frontend-ci.yml"]
+
+permissions:
+  contents: read
+
+# Pushes to main also watch backend/src, so an API change that breaks the portal's types fails after merge,
+# without turning API pull requests red.
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: hub  # CI-only credentials for a disposable container
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: hub_e2e
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U hub" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://hub:ci-only@127.0.0.1:5432/hub_e2e
+      HUB_AUTH_SECRET: ci-only-secret-that-is-at-least-32-characters
+      CLAMD_ADDRESS: "off"  # no clamd in CI
+      PUBLIC_URL: http://localhost:5173
+      PORTAL_URL: http://localhost:5173  # e2e runs against the production build, so the CSP is tested
+      ADMIN_EMAIL: admin@localhost.test
+      FILES_DIR: /tmp/hub-files  # the API requires an absolute path
+      E2E_EMAIL: e2e-admin@example.org
+      E2E_NAME: E2E Admin
+      E2E_PASSWORD: ci-only-e2e-password
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Start the API on a fresh database
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run alembic upgrade head
+          echo "$E2E_PASSWORD" | uv run python -m hub.cli bootstrap-admin "$E2E_EMAIL" "$E2E_NAME"
+          uv run uvicorn hub.app:app --port 8000 > "$RUNNER_TEMP/api.log" 2>&1 &
+          curl -sSf --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/api/v1/health
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Generated API types match the API
+        working-directory: frontend
+        run: |
+          npm run api-types
+          git diff --exit-code app/lib/api-types.d.ts
+      - run: npm run typecheck
+        working-directory: frontend
+      - run: npm run lint
+        working-directory: frontend
+      - run: npm run knip
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: npm audit --omit=dev
+        working-directory: frontend
+      - name: Start the production build behind the deploy routing
+        working-directory: frontend
+        run: |
+          PORT=3000 npm start > "$RUNNER_TEMP/portal.log" 2>&1 &
+          node scripts/e2e-proxy.ts > "$RUNNER_TEMP/proxy.log" 2>&1 &
+          curl -sSf --retry 30 --retry-delay 1 --retry-connrefused -o /dev/null "$PORTAL_URL"
+      - name: End-to-end journeys against the real API
+        working-directory: frontend
+        run: npm run test:e2e
+      - if: failure()
+        run: cat "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/portal.log" "$RUNNER_TEMP/proxy.log"
